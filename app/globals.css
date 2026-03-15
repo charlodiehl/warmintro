@@ -2,26 +2,222 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  /* Near-black — the deep space base that makes the orbs pop */
+  background: #00060F;
+  color: #E2E8F0;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #1a3a6b; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #2563EB; }
+
+/* ── React Flow ── */
+.react-flow__background { background: transparent !important; }
+.react-flow__attribution { display: none !important; }
+.react-flow__controls { display: none; }
+
+/* ═══════════════════════════════════════════════
+   SCENE SYSTEM
+   Hemisphere glow + deep black = the magic base
+═══════════════════════════════════════════════ */
+
+/* Fixed full-screen background scene — add to any page wrapper */
+.scene {
+  position: relative;
+  isolation: isolate;
+  background: #00060F;
+}
+.scene::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  /* The hemisphere: two stacked radial gradients at the bottom */
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 100%,
+      rgba(37, 99, 235, 0.42) 0%,
+      rgba(37, 99, 235, 0.18) 35%,
+      transparent 65%),
+    radial-gradient(ellipse 50% 35% at 50% 100%,
+      rgba(59, 130, 246, 0.35) 0%,
+      transparent 50%);
+}
+.scene > * { position: relative; z-index: 1; }
+
+/* Secondary hemisphere — tighter, brighter core */
+.scene-intense::before {
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 105%,
+      rgba(37, 99, 235, 0.55) 0%,
+      rgba(37, 99, 235, 0.25) 30%,
+      transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 105%,
+      rgba(96, 165, 250, 0.45) 0%,
+      transparent 45%);
+}
+
+/* ═══════════════════════════════════════════════
+   GLASSMORPHISM — v2 "deep glass"
+   Darker base + stronger top highlight + inner depth
+═══════════════════════════════════════════════ */
+
+/* Base glass */
+.glass {
+  background: rgba(5, 12, 34, 0.62);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow:
+    /* Top edge light catch */
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    /* Bottom inner ambient from hemisphere */
+    inset 0 -1px 0 rgba(37, 99, 235, 0.15),
+    /* Outer depth */
+    0 20px 60px rgba(0, 0, 0, 0.55),
+    0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* Blue-tinted glass */
+.glass-blue {
+  background: rgba(8, 20, 58, 0.65);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(37, 99, 235, 0.25),
+    0 8px 40px rgba(37, 99, 235, 0.18),
+    0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* Pro / featured glass — strongest glow */
+.glass-pro {
+  background: rgba(10, 22, 65, 0.68);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid rgba(59, 130, 246, 0.30);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(59, 130, 246, 0.3),
+    0 0 0 1px rgba(59, 130, 246, 0.06),
+    0 0 50px rgba(37, 99, 235, 0.22),
+    0 24px 64px rgba(0, 0, 0, 0.6);
+}
+
+/* Sidebar glass */
+.glass-sidebar {
+  background: rgba(2, 7, 22, 0.75);
+  backdrop-filter: blur(32px) saturate(160%);
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
+  border-right: 1px solid rgba(255, 255, 255, 0.055);
+  box-shadow:
+    inset -1px 0 0 rgba(59, 130, 246, 0.06),
+    4px 0 32px rgba(0, 0, 0, 0.5);
+}
+
+/* Nav glass */
+.glass-nav {
+  background: rgba(0, 4, 14, 0.78);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  box-shadow:
+    0 1px 0 rgba(59, 130, 246, 0.08),
+    0 4px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* Inner glass — nested panels, code blocks, message bodies */
+.glass-inner {
+  background: rgba(2, 7, 22, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(37, 99, 235, 0.1);
+}
+
+/* Hover states */
+.glass-hover { transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
+.glass-hover:hover {
+  background: rgba(10, 24, 70, 0.68);
+  border-color: rgba(59, 130, 246, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(59, 130, 246, 0.22),
+    0 16px 48px rgba(37, 99, 235, 0.2),
+    0 4px 16px rgba(0, 0, 0, 0.4);
+  transform: translateY(-2px);
+}
+
+/* ═══════════════════════════════════════════════
+   ORB SYSTEM
+   Use inside .scene for floating ambient blobs
+═══════════════════════════════════════════════ */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  will-change: transform;
+}
+.orb-sm  { filter: blur(50px); }
+.orb-lg  { filter: blur(120px); }
+.orb-xl  { filter: blur(160px); }
+
+/* ── Animations ── */
+@keyframes ping-soft {
+  0%   { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(59,130,246,0.35),
+                0 0 0 3px rgba(59,130,246,0.12);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(59,130,246,0.7),
+                0 0 0 6px rgba(59,130,246,0.2);
   }
 }
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes fade-in {
+  0%   { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-14px); }
+}
+@keyframes wave {
+  0%   { transform: scaleY(0.3) scaleX(1); }
+  50%  { transform: scaleY(1) scaleX(0.98); }
+  100% { transform: scaleY(0.3) scaleX(1); }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+.animate-fade-in    { animation: fade-in 0.3s ease-out both; }
+.animate-glow-pulse { animation: glow-pulse 2.5s ease-in-out infinite; }
+.animate-ping-soft  { animation: ping-soft 2s cubic-bezier(0,0,0.2,1) infinite; }
+.animate-float      { animation: float 6s ease-in-out infinite; }
+
+/* ── Grid overlay ── */
+.bg-grid-blue {
+  background-image:
+    linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+}
+
+/* ── Dot grid ── */
+.bg-dots {
+  background-image: radial-gradient(rgba(59,130,246,0.15) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
